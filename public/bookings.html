@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+   <link rel="stylesheet" href="theme.css">
+  <meta charset="utf-8"><title>Bookings</title><style>body{font-family:Poppins;padding:20px;background:#f5f8ff}form{background:#fff;padding:15px;border-radius:8px}input,select,button{padding:8px;margin:6px 0;width:100%}table{width:100%;background:#fff;border-collapse:collapse}th,td{padding:10px;border:1px solid #eee}</style></head>
+<body>
+  <h2>Bookings</h2>
+  <form id="bookingForm">
+    <input type="hidden" id="BookingID">
+    <select id="GuestID"></select>
+    <select id="RoomID"></select>
+    <input id="CheckInDate" type="date">
+    <input id="CheckOutDate" type="date">
+    <input id="TotalAmount" type="number" step="0.01" placeholder="Total Amount">
+    <button type="submit">Save Booking</button>
+  </form>
+
+  <table id="bookingTable"><thead><tr><th>ID</th><th>Guest</th><th>Room</th><th>CheckIn</th><th>CheckOut</th><th>Total</th><th>Actions</th></tr></thead><tbody></tbody></table>
+
+<script>
+const bForm=document.getElementById('bookingForm'), bTbody=document.querySelector('#bookingTable tbody'), guestSel=document.getElementById('GuestID'), roomSel=document.getElementById('RoomID');
+
+async function loadGuests(){ const res=await fetch('/api/guests'); const data=await res.json(); guestSel.innerHTML=''; data.forEach(g=> guestSel.innerHTML+=`<option value="${g.GuestID}">${g.Name}</option>`); }
+async function loadRooms(){ const res=await fetch('/api/rooms'); const data=await res.json(); roomSel.innerHTML=''; data.forEach(r=> roomSel.innerHTML+=`<option value="${r.RoomID}">${r.RoomNumber} (${r.RoomType})</option>`); }
+async function fetchBookings(){ const res=await fetch('/api/bookings'); const data=await res.json(); bTbody.innerHTML=''; data.forEach(bk=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${bk.BookingID}</td><td>${bk.GuestName || bk.GuestID}</td><td>${bk.RoomNumber || bk.RoomID}</td><td>${bk.CheckInDate}</td><td>${bk.CheckOutDate}</td><td>${bk.TotalAmount}</td><td><button onclick="editBooking(${bk.BookingID})">Edit</button> <button onclick="delBooking(${bk.BookingID})">Delete</button></td>`; bTbody.appendChild(tr); }); }
+
+bForm.addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('BookingID').value; const payload={ GuestID:document.getElementById('GuestID').value, RoomID:document.getElementById('RoomID').value, CheckInDate:document.getElementById('CheckInDate').value, CheckOutDate:document.getElementById('CheckOutDate').value, TotalAmount:document.getElementById('TotalAmount').value }; if(id) await fetch(`/api/bookings/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); else await fetch('/api/bookings', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); bForm.reset(); fetchBookings(); });
+
+window.editBooking=async id=>{ const res=await fetch('/api/bookings'); const all=await res.json(); const bk=all.find(x=>x.BookingID===id); if(!bk) return; document.getElementById('BookingID').value=bk.BookingID; document.getElementById('GuestID').value=bk.GuestID; document.getElementById('RoomID').value=bk.RoomID; document.getElementById('CheckInDate').value=bk.CheckInDate; document.getElementById('CheckOutDate').value=bk.CheckOutDate; document.getElementById('TotalAmount').value=bk.TotalAmount; };
+window.delBooking=async id=>{ if(!confirm('Delete?')) return; await fetch(`/api/bookings/${id}`, { method:'DELETE' }); fetchBookings(); };
+
+loadGuests(); loadRooms(); fetchBookings();
+</script>
+</body>
+</html>

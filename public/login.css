@@ -1,0 +1,204 @@
+/* ---------------- Elegant Premium Dashboard ---------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Montserrat', sans-serif;
+}
+
+body {
+  background: #f4f7fa; /* soft light background */
+  color: #1e1e2f; /* dark elegant text */
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* Dashboard Title */
+h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #2c3e50; /* elegant dark blue */
+  margin-bottom: 30px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff; /* soft white navbar */
+  padding: 1rem 2rem;
+  color: #2c3e50;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+nav a {
+  color: #2c3e50;
+  text-decoration: none;
+  margin-left: 20px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: #3498db; /* premium blue hover */
+}
+
+/* Main grid */
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+}
+
+/* Cards - elegant soft gradients */
+.card {
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+  font-weight: 600;
+  text-align: center;
+  color: #ffffff;
+}
+
+.card:nth-child(1) {
+  background: linear-gradient(135deg, #6a11cb, #2575fc); /* Guests */
+}
+.card:nth-child(2) {
+  background: linear-gradient(135deg, #f7971e, #ffd200); /* Staff */
+}
+.card:nth-child(3) {
+  background: linear-gradient(135deg, #ff6a00, #ee0979); /* Branches */
+}
+.card:nth-child(4) {
+  background: linear-gradient(135deg, #43cea2, #185a9d); /* Rooms */
+}
+.card:nth-child(5) {
+  background: linear-gradient(135deg, #ffb347, #ffcc33); /* Bookings */
+}
+.card:nth-child(6) {
+  background: linear-gradient(135deg, #ff5f6d, #ffc371); /* Payments */
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.card div {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+
+.card a {
+  display: block;
+  margin-top: 10px;
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.card a:hover {
+  color: #f1c40f;
+}
+
+/* Forms and tables */
+.form-section, .table-section {
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 2rem;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+  flex: 1;
+  min-width: 350px;
+}
+
+form input, form select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #f4f7fa;
+  color: #2c3e50;
+}
+
+form input::placeholder {
+  color: #aaa;
+}
+
+form button {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+form button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+thead {
+  background: #3498db;
+  color: #fff;
+  font-weight: 600;
+}
+
+tbody tr:hover {
+  background: #f1f4f8;
+}
+
+/* Buttons in table */
+button.edit {
+  background: #3498db;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button.edit:hover {
+  background: #2980b9;
+}
+
+button.delete {
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-left: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button.delete:hover {
+  background: #c0392b;
+}

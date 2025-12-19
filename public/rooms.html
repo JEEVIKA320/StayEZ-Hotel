@@ -1,0 +1,202 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Rooms</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      padding: 20px;
+      background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    h2 {
+      text-align: center;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    }
+    form {
+      background: rgba(255,255,255,0.9);
+      padding: 15px;
+      border-radius: 8px;
+      color: #000;
+      max-width: 400px;
+      margin: 0 auto 20px;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 6px 0;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    input[readonly] {
+      background-color: #e0e0e0;
+    }
+    button {
+      background-color: #4a148c;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #7b1fa2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.9);
+      color: #000;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #eee;
+      text-align: center;
+    }
+    img.room-img {
+      width: 80px;
+      height: 60px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <h2>Luxury Rooms</h2>
+  
+  <form id="roomForm">
+    <input type="hidden" id="RoomID">
+    <input id="RoomNumber" placeholder="Room Number" readonly required>
+    <select id="RoomType">
+      <option value="Standard">Standard</option>
+      <option value="Deluxe">Deluxe</option>
+      <option value="Suite">Suite</option>
+    </select>
+    <input id="Price" placeholder="Price" type="number" step="0.01" required>
+    <select id="BranchID"></select>
+    <button type="submit">Save Room</button>
+  </form>
+
+  <table id="roomTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Number</th>
+        <th>Type</th>
+        <th>Price</th>
+        <th>Branch</th>
+        <th>Image</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+const rForm = document.getElementById('roomForm'),
+      rTbody = document.querySelector('#roomTable tbody'),
+      branchSel = document.getElementById('BranchID');
+
+const roomImages = {
+  "Standard": "https://images.unsplash.com/photo-1582719478176-8d1227c50c6d?auto=format&fit=crop&w=600&q=80",
+  "Deluxe": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80",
+  "Suite": "https://images.unsplash.com/photo-1611892440504-42b5d5a78028?auto=format&fit=crop&w=600&q=80"
+};
+
+// Load branches
+async function loadBranches() {
+  const res = await fetch('/api/branches'); 
+  const data = await res.json();
+  branchSel.innerHTML = '';
+  data.forEach(b => branchSel.innerHTML += `<option value="${b.BranchID}">${b.BranchName}</option>`);
+}
+
+// Fetch rooms
+async function fetchRooms() {
+  const res = await fetch('/api/rooms'); 
+  const data = await res.json(); 
+  rTbody.innerHTML = '';
+  data.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.RoomID}</td>
+      <td>${r.RoomNumber}</td>
+      <td>${r.RoomType}</td>
+      <td>${parseFloat(r.Price).toFixed(2)}</td>
+      <td>${r.BranchName || ''}</td>
+      <td><img class="room-img" src="${roomImages[r.RoomType] || ''}" alt="${r.RoomType}"></td>
+      <td>
+        <button onclick="editRoom(${r.RoomID})">Edit</button> 
+        <button onclick="delRoom(${r.RoomID})">Delete</button>
+      </td>`;
+    rTbody.appendChild(tr);
+  });
+}
+
+// Auto-assign room number based on type
+function assignRoomNumber() {
+  const type = document.getElementById('RoomType').value;
+  const prefix = type === 'Standard' ? 1 : type === 'Deluxe' ? 2 : 3;
+
+  // Get all existing room numbers in the table
+  const existingNumbers = Array.from(rTbody.querySelectorAll('tr td:nth-child(2)'))
+    .map(td => parseInt(td.textContent))
+    .filter(num => Math.floor(num / 100) === prefix);
+
+  // Assign next number: max(existing) + 1 or start from prefix*100 + 1
+  const nextNumber = existingNumbers.length ? Math.max(...existingNumbers) + 1 : prefix * 100 + 1;
+  document.getElementById('RoomNumber').value = nextNumber;
+}
+
+// Update room number when type changes
+document.getElementById('RoomType').addEventListener('change', assignRoomNumber);
+
+// Form submit
+rForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('RoomID').value;
+  const payload = {
+    RoomNumber: document.getElementById('RoomNumber').value,
+    RoomType: document.getElementById('RoomType').value,
+    Price: document.getElementById('Price').value,
+    BranchID: document.getElementById('BranchID').value
+  };
+  if(id) {
+    await fetch(`/api/rooms/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  } else {
+    await fetch('/api/rooms', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  }
+  rForm.reset();
+  assignRoomNumber();
+  fetchRooms();
+});
+
+// Edit room
+window.editRoom = async id => {
+  const res = await fetch('/api/rooms');
+  const all = await res.json();
+  const r = all.find(x => x.RoomID === id);
+  if(!r) return;
+  document.getElementById('RoomID').value = r.RoomID;
+  document.getElementById('RoomNumber').value = r.RoomNumber;
+  document.getElementById('RoomType').value = r.RoomType;
+  document.getElementById('Price').value = r.Price;
+  document.getElementById('BranchID').value = r.BranchID;
+};
+
+// Delete room
+window.delRoom = async id => {
+  if(!confirm('Delete this room?')) return;
+  await fetch(`/api/rooms/${id}`, { method:'DELETE' });
+  fetchRooms();
+  assignRoomNumber();
+};
+
+// Initialize
+loadBranches().then(assignRoomNumber);
+fetchRooms();
+</script>
+</body>
+</html>

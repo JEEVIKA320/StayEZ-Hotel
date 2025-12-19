@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guests Management</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: url("/assets/guest-bg.jpg") no-repeat center center/cover;
+      color: white;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.55);
+      z-index: 1;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      padding: 40px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 45px;
+      text-shadow: 2px 2px 10px black;
+    }
+
+    
+
+    /* FORM DESIGN */
+    form {
+      width: 60%;
+      margin: 30px auto;
+      padding: 25px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 25px;
+      margin-top: 10px;
+      background: #ff9800;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #fb8c00;
+    }
+
+    /* TABLE */
+    table {
+      width: 90%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      color: rgb(0, 0, 0);
+      font-weight: 800;
+      font-size: larger;
+      font-style: unset;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+    }
+
+    th {
+      background: rgba(0,0,0,0.3);
+    }
+
+    .action-btn {
+      background: #03a9f4;
+      padding: 5px 10px;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    .delete-btn {
+      background: #e53935;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="overlay"></div>
+
+  <div class="content">
+
+    <h1>Guests Management</h1>
+
+    <form id="guestForm">
+      <input type="hidden" id="guestId">
+
+      <input type="text" id="name" placeholder="Guest Name" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="text" id="phone" placeholder="Phone Number" required>
+      <input type="text" id="address" placeholder="Address" required>
+
+      <button type="submit">Save Guest</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="guestTable"></tbody>
+    </table>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

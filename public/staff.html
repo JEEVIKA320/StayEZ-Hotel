@@ -1,0 +1,176 @@
+<!doctype html>
+<html>
+<head>
+  <link rel="stylesheet" href="theme.css">
+  <meta charset="utf-8">
+  <title>Staff</title>
+
+  <style>
+    body{
+      font-family: Poppins;
+      font-size: x-large;
+      font-family: Arial, Helvetica, sans-serif;
+      font-style: italic;
+      font-weight: 500;
+      padding: 20px;
+      margin: 0;
+      background: url('assets/staff-bg.jpg') no-repeat center center/cover;
+      backdrop-filter: blur(2px);
+    }
+
+    .box{
+      max-width: 650px;
+      margin: auto;
+      background: transparent;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px transparent;
+    }
+
+    form input, form select, button{
+      padding: 10px;
+      margin: 5px 0;
+      width: 80%;
+      border-radius: 1px;
+      border: 1px solid transparent;
+    }
+
+    table{
+      width: 100%;
+      background:transparent;
+      margin-top:20px;
+      border-collapse:none;
+    }
+    th,td{
+      padding:10px;
+      border:1px transparent;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Staff Management</h2>
+
+  <form id="staffForm">
+    <input type="hidden" id="staff_id">
+
+    <input id="name" placeholder="Name" required>
+
+    <select id="role" required>
+      <option value="">Select Role</option>
+      <option value="Manager">Manager</option>
+      <option value="Receptionist">Receptionist</option>
+      <option value="Housekeeping Staff">Housekeeping Staff</option>
+      <option value="Security">Security</option>
+      <option value="Chef">Chef</option>
+      <option value="Waiter">Waiter</option>
+      <option value="Maintenance Staff">Maintenance Staff</option>
+    </select>
+
+    <input id="phone" placeholder="Phone">
+
+    <input id="salary" placeholder="Salary" readonly>
+
+    <button type="submit">Save Staff</button>
+  </form>
+</div>
+
+<table id="staffTable">
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Salary</th><th>Actions</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const salaries = {
+  "Manager": 50000,
+  "Receptionist": 25000,
+  "Housekeeping Staff": 18000,
+  "Security": 20000,
+  "Chef": 35000,
+  "Waiter": 15000,
+  "Maintenance Staff": 22000
+};
+
+document.getElementById("role").addEventListener("change", () => {
+  const role = document.getElementById("role").value;
+  document.getElementById("salary").value = salaries[role] || "";
+});
+
+const sForm = document.getElementById('staffForm');
+const sTbody = document.querySelector('#staffTable tbody');
+
+async function fetchStaff(){
+  const res = await fetch('/api/staff');
+  const data = await res.json();
+  sTbody.innerHTML = '';
+  data.forEach(s=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${s.staff_id}</td>
+      <td>${s.name}</td>
+      <td>${s.role}</td>
+      <td>${s.phone}</td>
+      <td>${s.salary}</td>
+      <td>
+        <button onclick="editStaff(${s.staff_id})">Edit</button>
+        <button onclick="delStaff(${s.staff_id})">Delete</button>
+      </td>`;
+    sTbody.appendChild(tr);
+  });
+}
+
+sForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const staff_id = document.getElementById('staff_id').value;
+
+  const payload = {
+    name: document.getElementById('name').value,
+    role: document.getElementById('role').value,
+    phone: document.getElementById('phone').value,
+    salary: document.getElementById('salary').value
+  };
+
+  if(staff_id) {
+    await fetch(`/api/staff/${staff_id}`, {
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+  } else {
+    await fetch('/api/staff', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+  }
+
+  sForm.reset();
+  fetchStaff();
+});
+
+window.editStaff = async id=>{
+  const res = await fetch('/api/staff');
+  const all = await res.json();
+  const s = all.find(x=>x.staff_id===id);
+  if(!s) return;
+
+  document.getElementById('staff_id').value = s.staff_id;
+  document.getElementById('name').value = s.name;
+  document.getElementById('role').value = s.role;
+  document.getElementById('phone').value = s.phone;
+  document.getElementById('salary').value = s.salary;
+};
+
+window.delStaff = async id=>{
+  if(!confirm('Delete?')) return;
+  await fetch(`/api/staff/${id}`, { method:'DELETE' });
+  fetchStaff();
+};
+
+fetchStaff();
+</script>
+</body>
+</html>

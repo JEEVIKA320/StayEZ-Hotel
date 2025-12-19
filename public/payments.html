@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <link rel="stylesheet" href="theme.css">
+
+  <meta charset="utf-8">
+  <title>Payments</title>
+  <style>
+  body{font-family:Poppins;padding:20px;background:#f5f8ff}form{background:#fff;padding:15px;border-radius:8px}input,select,button{padding:8px;margin:6px 0;width:100%}table{width:100%;background:#fff;border-collapse:collapse}th,td{padding:10px;border:1px solid #eee}</style></head>
+<body>
+  <h2>Payments</h2>
+  <form id="paymentForm">
+    <input type="hidden" id="PaymentID">
+    <select id="PaymentBookingID"></select>
+    <input id="PaymentDate" type="date">
+    <input id="Amount" type="number" step="0.01" placeholder="Amount">
+    <input id="PaymentMethod" placeholder="Method (Cash/Card/UPI)">
+    <button type="submit">Save Payment</button>
+  </form>
+
+  <table id="paymentTable"><thead><tr><th>ID</th><th>BookingID</th><th>Date</th><th>Amount</th><th>Method</th><th>Actions</th></tr></thead><tbody></tbody></table>
+
+<script>
+const pForm=document.getElementById('paymentForm'), pTbody=document.querySelector('#paymentTable tbody'), payBookingSel=document.getElementById('PaymentBookingID');
+
+async function loadBookingsForPayments(){ const res=await fetch('/api/bookings'); const data=await res.json(); payBookingSel.innerHTML=''; data.forEach(b=> payBookingSel.innerHTML+=`<option value="${b.BookingID}">${b.BookingID} - ${b.GuestName || b.GuestID}</option>`); }
+async function fetchPayments(){ const res=await fetch('/api/payments'); const data=await res.json(); pTbody.innerHTML=''; data.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${p.PaymentID}</td><td>${p.BookingID}</td><td>${p.PaymentDate}</td><td>${p.Amount}</td><td>${p.PaymentMethod}</td><td><button onclick="editPayment(${p.PaymentID})">Edit</button> <button onclick="delPayment(${p.PaymentID})">Delete</button></td>`; pTbody.appendChild(tr); }); }
+
+pForm.addEventListener('submit', async e=>{ e.preventDefault(); const id=document.getElementById('PaymentID').value; const payload={ BookingID:document.getElementById('PaymentBookingID').value, PaymentDate:document.getElementById('PaymentDate').value, Amount:document.getElementById('Amount').value, PaymentMethod:document.getElementById('PaymentMethod').value }; if(id) await fetch(`/api/payments/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); else await fetch('/api/payments', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); pForm.reset(); fetchPayments(); });
+
+window.editPayment=async id=>{ const res=await fetch('/api/payments'); const all=await res.json(); const p=all.find(x=>x.PaymentID===id); if(!p) return; document.getElementById('PaymentID').value=p.PaymentID; document.getElementById('PaymentBookingID').value=p.BookingID; document.getElementById('PaymentDate').value=(p.PaymentDate||'').split('T')[0]; document.getElementById('Amount').value=p.Amount; document.getElementById('PaymentMethod').value=p.PaymentMethod; };
+window.delPayment=async id=>{ if(!confirm('Delete?')) return; await fetch(`/api/payments/${id}`, { method:'DELETE' }); fetchPayments(); };
+
+loadBookingsForPayments(); fetchPayments();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Branches Management</title>
+   <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <h2>Branches</h2>
+
+  <form id="branchForm">
+    <input type="hidden" id="branchId">
+    <input type="text" id="branchName" placeholder="Branch Name" required>
+    <input type="text" id="location" placeholder="Location" required>
+    <button type="submit">Save Branch</button>
+  </form>
+
+  <table border="1" cellpadding="8">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="branchTable"></tbody>
+  </table>
+
+  <script src="branches.js"></script>
+</body>
+</html>
